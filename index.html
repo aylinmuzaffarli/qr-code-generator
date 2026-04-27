@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QR Code Generator</title>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <style>
@@ -11,6 +11,7 @@
             padding: 0;
             box-sizing: border-box;
         }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #f8fafc;
@@ -21,38 +22,91 @@
             padding: 24px;
             color: #1e293b;
         }
+
         .input-container {
             width: 100%;
-            max-width: 600px;
+            max-width: 720px;
             margin-bottom: 32px;
             text-align: center;
         }
+
         h1 {
             font-weight: 700;
             font-size: 28px;
             margin-bottom: 8px;
         }
+
         .subtitle {
             color: #64748b;
             margin-bottom: 24px;
         }
+
         .input-group {
             display: flex;
             gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
-        input {
-            flex: 1;
+
+        .url-input {
+            flex: 1 1 360px;
+            min-width: 240px;
             padding: 16px 20px;
             border: 2px solid #e2e8f0;
             border-radius: 14px;
             font-size: 16px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
         }
-        input:focus {
+
+        .url-input:focus {
             border-color: #3b82f6;
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .color-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            min-width: 250px;
+            justify-content: space-between;
+        }
+
+        .color-box label {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .color-text {
+            width: 120px;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+        }
+
+        .color-text:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
         button {
             padding: 16px 28px;
             background: #3b82f6;
@@ -62,15 +116,21 @@
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.08s;
         }
+
         button:hover {
             background: #2563eb;
         }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
         .qr-container {
             width: 100%;
-            max-width: 300px;
-            aspect-ratio: 1/1;
+            max-width: 340px;
+            aspect-ratio: 1 / 1;
             background: white;
             border-radius: 16px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -81,15 +141,19 @@
             padding: 24px;
             position: relative;
         }
+
         #qr-canvas {
             max-width: 100%;
             max-height: 100%;
+            display: block;
         }
+
         .placeholder {
             color: #94a3b8;
             text-align: center;
             font-size: 15px;
         }
+
         .copy-btn {
             margin-top: 16px;
             padding: 10px 20px;
@@ -105,22 +169,52 @@
             gap: 6px;
             transition: all 0.2s;
         }
+
         .copy-btn:hover {
             background: #e2e8f0;
         }
+
         .hidden {
             display: none;
+        }
+
+        .error {
+            margin-top: 10px;
+            color: #ef4444;
+            font-size: 14px;
+            min-height: 18px;
         }
     </style>
 </head>
 <body>
     <div class="input-container">
         <h1>QR Code Generator</h1>
-        <p class="subtitle">Paste your link to generate a QR code instantly</p>
+        <p class="subtitle">Paste your link, then type the QR colors as hex codes</p>
+
         <div class="input-group">
-            <input type="url" id="url" placeholder="https://your-link-here.com" value="https://">
+            <input
+                type="url"
+                id="url"
+                class="url-input"
+                placeholder="https://your-link-here.com"
+                value="https://"
+            >
             <button id="generate">Generate</button>
         </div>
+
+        <div class="controls">
+            <div class="color-box">
+                <label for="fgColor">QR color</label>
+                <input type="text" id="fgColor" class="color-text" value="#000000" placeholder="#000000">
+            </div>
+
+            <div class="color-box">
+                <label for="bgColor">Background</label>
+                <input type="text" id="bgColor" class="color-text" value="#ffffff" placeholder="#ffffff">
+            </div>
+        </div>
+
+        <div id="error" class="error"></div>
     </div>
 
     <div class="qr-container">
@@ -141,69 +235,136 @@
         const qrCanvas = document.getElementById('qr-canvas');
         const placeholder = document.getElementById('placeholder');
         const copyBtn = document.getElementById('copy-btn');
+        const fgColorInput = document.getElementById('fgColor');
+        const bgColorInput = document.getElementById('bgColor');
+        const errorBox = document.getElementById('error');
 
-        // Generate QR code immediately on page load with default URL
-        generateQR();
+        const canvasSize = 300;
+        const quietZone = 12;
+
+        function normalizeHexColor(value) {
+            let color = value.trim();
+
+            if (!color) return null;
+
+            if (color[0] !== '#') {
+                color = '#' + color;
+            }
+
+            const isValid = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(color);
+            if (!isValid) return null;
+
+            // Expand 3-digit hex to 6-digit hex
+            if (color.length === 4) {
+                color = '#' + [...color.slice(1)].map(ch => ch + ch).join('');
+            }
+
+            return color.toLowerCase();
+        }
 
         function generateQR() {
             const url = urlInput.value.trim() || 'https://';
-            
-            // Generate QR
+
+            const fgColor = normalizeHexColor(fgColorInput.value);
+            const bgColor = normalizeHexColor(bgColorInput.value);
+
+            if (!fgColor || !bgColor) {
+                errorBox.textContent = 'Please enter valid hex colors like #000000 or #ff5500.';
+                return;
+            }
+
+            errorBox.textContent = '';
+
             const qr = qrcode(0, 'M');
             qr.addData(url);
             qr.make();
-            
-            // Draw on canvas
-            const ctx = qrCanvas.getContext('2d');
-            const size = Math.min(qrCanvas.width, qrCanvas.height, 300);
+
+            const moduleCount = qr.getModuleCount();
+            const cellSize = Math.floor((canvasSize - quietZone * 2) / moduleCount);
+            const size = cellSize * moduleCount + quietZone * 2;
+
             qrCanvas.width = size;
             qrCanvas.height = size;
-            ctx.clearRect(0, 0, size, size);
-            qr.renderTo2dContext(ctx, size / qr.getModuleCount());
-            
-            // Show elements
+
+            const ctx = qrCanvas.getContext('2d');
+
+            // Background
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, size, size);
+
+            // Foreground modules
+            ctx.fillStyle = fgColor;
+            for (let row = 0; row < moduleCount; row++) {
+                for (let col = 0; col < moduleCount; col++) {
+                    if (qr.isDark(row, col)) {
+                        ctx.fillRect(
+                            quietZone + col * cellSize,
+                            quietZone + row * cellSize,
+                            cellSize,
+                            cellSize
+                        );
+                    }
+                }
+            }
+
             placeholder.classList.add('hidden');
             copyBtn.classList.remove('hidden');
         }
 
-        // Regenerate QR on input change (debounced)
         let timeout;
-        urlInput.addEventListener('input', function() {
+        urlInput.addEventListener('input', function () {
             clearTimeout(timeout);
-            timeout = setTimeout(generateQR, 300);
+            timeout = setTimeout(generateQR, 250);
+        });
+
+        fgColorInput.addEventListener('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(generateQR, 250);
+        });
+
+        bgColorInput.addEventListener('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(generateQR, 250);
         });
 
         generateBtn.addEventListener('click', generateQR);
 
-        // Copy QR code to clipboard
-        copyBtn.addEventListener('click', async function() {
+        copyBtn.addEventListener('click', async function () {
             try {
                 const dataUrl = qrCanvas.toDataURL('image/png');
                 const blob = await (await fetch(dataUrl)).blob();
                 const item = new ClipboardItem({ 'image/png': blob });
                 await navigator.clipboard.write([item]);
-                
-                // Visual feedback
-                const originalText = copyBtn.innerHTML;
+
+                const originalHTML = copyBtn.innerHTML;
                 copyBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
                 copyBtn.style.background = '#10b981';
                 copyBtn.style.color = 'white';
-                
+
                 setTimeout(() => {
-                    copyBtn.innerHTML = originalText;
+                    copyBtn.innerHTML = originalHTML;
                     copyBtn.style.background = '#f1f5f9';
                     copyBtn.style.color = '#334155';
                 }, 2000);
             } catch (err) {
                 console.error('Failed to copy: ', err);
+                alert('Copy failed in this browser.');
             }
         });
 
-        // Allow Enter key
-        urlInput.addEventListener('keypress', function(e) {
+        urlInput.addEventListener('keypress', function (e) {
             if (e.key === 'Enter') generateQR();
         });
+
+        fgColorInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') generateQR();
+        });
+
+        bgColorInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') generateQR();
+        });
+
+        generateQR();
     </script>
 </body>
 </html>
-
